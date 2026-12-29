@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Design tokens ชั่วคราว — ฟ้า ขาว ดำ มุมเหลี่ยม
+ * [TODO: โลโก้ สี และฟอนต์ของแบรนด์ (brand guideline)] — แก้ค่าที่นี่ที่เดียว
+ */
+@theme {
+  --font-sans: var(--font-plex), "IBM Plex Sans Thai", system-ui, sans-serif;
+  --color-heading: #000000;
+  --color-night: #040a12; /* พื้นภาพเปิดและหัวหน้าเพจ */
+  --color-ink: #1c1c1c;
+  --color-muted: #4a4f54;
+  --color-sky: #7ccff5; /* สีเน้นบนพื้นดำ และตอนวางเมาส์บนปุ่ม */
+  --color-scene-sky: #cfe5f2;
+  --color-scene-blue: #0876bd;
+  --color-nav: #0a0a0a; /* เมนูลอยและหน้าต่างถามตอบ */
+  --color-brand: #0876bd;
+  --color-brand-dark: #065a92;
+  --color-brand-soft: #dfe9f0;
+  --color-accent: #06659f; /* ลิงก์และหมวดบนพื้นขาว */
+  --color-bg: #ffffff;
+  --color-card: #ffffff;
+  --color-card-hover: #f1f7fb;
+  --color-surface: #f1f7fb;
+  --color-line: #c9ced2;
+  --color-line-strong: #5f6b73; /* ≥ 3:1 กับพื้นขาวและฟ้าอ่อน ใช้กับขอบช่องกรอก */
+  /* เนื้อหามุมเหลี่ยมทั้งเว็บ ส่วนที่ลอยอยู่บนจอ (โลโก้ เมนู ถามตอบ คุกกี้) กำหนดมุมโค้งเอง */
+  --radius-xs: 0; --radius-sm: 0; --radius-md: 0; --radius-lg: 0;
+  --radius-xl: 0; --radius-2xl: 0; --radius-3xl: 0; --radius-4xl: 0;
+}
+
+:root {
+  --top: 7rem; /* ที่ว่างให้โลโก้ด้านบนของทุกหน้า */
+  --dock: 7rem; /* ที่ว่างให้เมนูลอยด้านล่าง */
+  --gutter: 1rem; /* ระยะขอบซ้ายขวาของเนื้อหา กว้างสุด 78rem */
+  --menu-side: calc(var(--gutter) + 21.25rem); /* ความกว้างแถบหัวข้อสีดำด้านซ้าย */
+}
+@media (width >= 40rem) { :root { --gutter: 1.5rem; } }
+@media (width >= 64rem) { :root { --top: 8.5rem; --gutter: max(3rem, 50vw - 39rem); } }
+
+/* เว้นด้านล่างให้เมนูลอย ไม่บังสิ่งที่กำลังโฟกัสด้วยคีย์บอร์ด */
+html { scroll-padding: 1.5rem 0 var(--dock); color-scheme: light; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+
+h1, h2, h3 { text-wrap: balance; }
+
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+/* สีของเนื้อหาจาก MDX */
+.prose {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-heading);
+  --tw-prose-bold: var(--color-heading);
+  --tw-prose-links: var(--color-accent);
+}
+
+/* พื้นเข้ม: กรอบโฟกัสต้องเป็นสีอ่อนจึงจะเห็น */
+.on-dark :focus-visible { outline-color: #ffffff; }
+
+/* ข้อมูลที่ยังขาด แสดงให้เห็นชัดบนหน้าเว็บ */
+.todo { @apply box-decoration-clone border border-dashed border-current px-1.5 py-0.5 font-normal; }
+
+@utility btn { @apply inline-flex min-h-12 items-center justify-center border-2 border-transparent px-5 py-2 text-lg font-bold transition-colors; }
+@utility btn-primary { @apply btn bg-heading text-white hover:bg-sky hover:text-heading; }
+@utility btn-ghost { @apply btn border-heading bg-card text-heading hover:bg-heading hover:text-white; }
+@utility container-x { @apply w-full px-(--gutter); }
+
+/* รายละเอียดของขั้นตอนการทำงาน (StepTabs.tsx): จอคอมอยู่ทางขวาของแถบดำ มือถืออยู่ใต้ขั้นที่กด */
+.step-detail { @apply my-3 bg-white p-5 text-ink; }
+@media (width >= 64rem) {
+  .step-detail:not([hidden]) {
+    position: absolute; inset: 0 0 0 var(--menu-side); margin: 0; display: flex; flex-direction: column; justify-content: center;
+    padding: 2.5rem var(--gutter) 2.5rem 4.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) { .step-detail, .reveal { animation: fade-in 0.25s ease-out; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* เงามืดบนภาพฉากเปิดหน้าแรก: แนวตั้งไล่จากบน แนวนอนเป็นวงรีหลังข้อความ */
+.hero-shade { background: linear-gradient(rgb(0 14 34 / 0.35), rgb(0 14 34 / 0.62) 35%, rgb(0 14 34 / 0.5) 62%, transparent 82%); }
+@media (min-aspect-ratio: 1/1) {
+  .hero-shade { background: radial-gradient(ellipse 62% 44% at 50% 44%, rgb(0 14 34 / 0.72), rgb(0 14 34 / 0.5) 55%, transparent); }
+}
+
+/* แถบสีฟ้าที่ไหลตามเมาส์ในเมนูลอย (NavLinks.tsx): ออกตัวเร็วแล้วค่อยๆ ชะลอ */
+.nav-pill {
+  opacity: 0; position: absolute; inset: 0 auto 0 0; border-radius: 9999px; background: var(--color-brand); pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.nav-pill[data-slide="true"] {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), width 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* จุดแสงวิ่งตามเส้นเชื่อม Promes → Tree(3) ในโครงสร้างกลุ่มบริษัท */
+.group-flow { animation: group-flow 3.5s ease-in-out infinite; }
+@keyframes group-flow {
+  0% { top: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: calc(100% - 0.5rem); opacity: 0; }
+}
+
+/* กด "ตั้งค่าคุกกี้" แล้ว banner เด้งขึ้นและขอบสว่างชั่วครู่ ให้รู้ว่าปุ่มทำงาน */
+.cookie-pulse { animation: cookie-pulse 0.9s ease-out; }
+@keyframes cookie-pulse {
+  0% { transform: translateY(calc(100% + 1rem)); }
+  35% { transform: translateY(0); box-shadow: 0 0 0 4px var(--color-accent); }
+  100% { }
+}
+@media (prefers-reduced-motion: reduce) { .cookie-pulse { animation: none; } }
+
+/* เงามืดบนภาพ solution ให้ตัวหนังสือขาวอ่านชัด: ผูกกับกล่องข้อความ (คลุมข้อความเสมอไม่ว่าจะยาวแค่ไหน) ส่วนหัวเพจจอคอมมืดจากซ้าย */
+.picture-text { position: relative; isolation: isolate; }
+.picture-text::before { content: ""; position: absolute; z-index: -1; inset: -7rem 0 0; background: linear-gradient(transparent, rgb(2 7 14 / 0.84) 6.5rem, rgb(2 7 14 / 0.94)); }
+@media (width >= 64rem) {
+  .picture-text-side { position: static; }
+  .picture-text-side::before { inset: 0; background: linear-gradient(to right, rgb(2 7 14 / 0.94) 28%, rgb(2 7 14 / 0.82) 49%, transparent 71%); }
+  .picture-text-soft::before { background: linear-gradient(to right, rgb(2 7 14 / 0.9) 20%, rgb(2 7 14 / 0.62) 44%, transparent 60%); }
+}
+
+/* โลโก้มุมซ้ายบน (TopBar.tsx): ป้ายขาวตัดขอบเฉียง ซ้อนบนแถบไล่สีฟ้า */
+.logo-tab { --cut: 1.6rem; filter: drop-shadow(0 2px 10px rgb(2 10 24 / 0.18)); }
+.logo-tab::before { content: ""; position: absolute; z-index: -1; inset: 0 -0.8rem 0 0; background: linear-gradient(90deg, #1b74e6, var(--color-sky)); clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+.logo-tab a { height: 3.5rem; padding: 0 2.6rem 0 var(--gutter); background: #ffffff; clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
+.logo-tab a:hover { background: var(--color-brand-soft); }
+.logo-tab a:focus-visible { outline-offset: -4px; }
+@media (width >= 40rem) { .logo-tab { --cut: 2rem; } .logo-tab a { height: 4.25rem; padding: 0 3.4rem 0 2rem; font-size: 1.5rem; } }
+
+/* ปิดท้ายหน้า (CTASection.tsx): ข้อความอยู่บน ภาพโต๊ะปรึกษาอยู่ล่าง ความสูงขั้นต่ำกันไม่ให้กล่องทับภาพบนจอเตี้ย */
+.closing { min-height: max(100svh, 52rem); padding-top: 5.5rem; padding-bottom: var(--dock); background: linear-gradient(#03112e, #062a66 60%, #0a4392); }
+.closing-title { max-width: 54rem; font-size: min(2.75rem, (100vw - 2rem) / 8.2); text-shadow: 0 2px 24px rgb(2 14 40 / 0.55); }
+.closing-title-th { font-size: min(2.95rem, (100vw - 2rem) / 7.5); }
+@media (width >= 40rem) {
+  .closing { min-height: max(100svh, 44rem); justify-content: center; padding-top: 0; padding-bottom: 6rem; }
+  .closing-title { font-size: min(4.4rem, (100vw - 6rem) / 12.2); }
+  .closing-title-th { font-size: min(5.4rem, (100vw - 6rem) / 11.7); }
+}
+
+/* แถบกรมท่าเข้มมีแสงจางๆ โทนเดียวกับภาพหัวหน้าเพจ */
+.glow-band {
+  background:
+    radial-gradient(62rem 26rem at 82% 118%, rgb(8 118 189 / 0.42), transparent 72%),
+    radial-gradient(46rem 24rem at 6% -22%, rgb(8 118 189 / 0.22), transparent 72%),
+    linear-gradient(#030d1d, #051a35);
+}
+
+/*
+ * ถามตอบ: หน้าจอแรกของเว็บ (ChatHome.tsx) และหน้าต่างในหน้าอื่น (ChatGuide.tsx)
+ * เว้นด้านล่างให้เมนูลอย และเว้นเพิ่มตอนแถบคุกกี้ยังอยู่ ไม่ให้บังคำถาม
+ */
+.chat-shade { background: linear-gradient(transparent 82%, #04142c), radial-gradient(44rem 22rem at 50% 42%, rgb(2 10 24 / 0.4) 35%, transparent); }
+.chat-note { background: rgb(3 16 38 / 0.74); box-shadow: 0 0 1.1rem 0.8rem rgb(3 16 38 / 0.74); } /* เงาเข้มหลังข้อความเล็ก ให้อ่านชัดแม้อยู่บนวงแหวนแสง */
+.chat-home { padding-bottom: var(--dock); }
+body:has(.cookie-first) .chat-home { padding-bottom: 21rem; }
+@media (width >= 48rem) { body:has(.cookie-first) .chat-home { padding-bottom: 14.5rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .chat-panel { animation: chat-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); transform-origin: bottom right; }
+  .chat-line { animation: chat-line 0.3s ease-out; }
+  .chat-dot { animation: chat-dot 1s ease-in-out infinite; }
+}
+@keyframes chat-in { from { opacity: 0; transform: translateY(1rem) scale(0.97); } }
+@keyframes chat-line { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes chat-dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
